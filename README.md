@@ -447,9 +447,10 @@ Before using this project for real commercial orders, it would need persistent o
 
 ---
 
-## Credits
+## Course Submission
 
-Created as a web development project to explore frontend development, backend API integration, and COBOL programming.
+This project is submitted in partial fulfillment of the requirements for:
+**INTE 201 | COBOL - Structured Programming**
 
-**Kaedi's Lush Patisserie** — A little bakery in a blocky world. 🌿
+Submitted by: **Kaeli Denise M. Trinidad** | **BSITOUMN 2-B**
 
