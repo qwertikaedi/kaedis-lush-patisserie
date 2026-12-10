@@ -447,10 +447,16 @@ img {
 }
 
 
-/* PRODUCT CARD */
+/* PRODUCT CARD
+   Fixed minimum height + flex column keeps every card the
+   same height, with price and button pinned to the bottom. */
 
 .product-card {
+    min-height: 420px;
     padding: 14px;
+
+    display: flex;
+    flex-direction: column;
 
     background: var(--paper);
     border: 3px solid var(--border);
@@ -468,8 +474,8 @@ img {
 /* PRODUCT IMAGE CONTAINER */
 
 .product-image {
-    height: 135px;
-    margin-bottom: 13px;
+    height: 165px;
+    margin-bottom: 14px;
     padding: 12px;
 
     display: grid;
@@ -528,7 +534,8 @@ img {
 /* PRODUCT PRICE AND BUTTON */
 
 .product-bottom {
-    margin-top: 12px;
+    margin-top: auto;
+    padding-top: 14px;
 
     display: flex;
     justify-content: space-between;
@@ -537,6 +544,9 @@ img {
 }
 
 .product-price {
+    display: inline-flex;
+    align-items: center;
+
     color: #32814e;
     font-size: 16px;
     font-weight: 900;
@@ -628,11 +638,35 @@ img {
     border-bottom: 7px solid #a6a88e;
 }
 
+/* Compact, centered empty state (cake.gif keeps its aspect ratio) */
+
 .empty-cart {
-    padding: 45px 10px;
+    min-height: 130px;
+    padding: 16px 10px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 
     color: #89927e;
     text-align: center;
+}
+
+.empty-cart img {
+    width: auto;
+    height: 64px;
+    max-height: 64px;
+    margin: 0 auto;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.empty-cart img.inline-icon {
+    width: 25px;
+    height: 25px;
 }
 
 .cart-item {
@@ -1083,11 +1117,12 @@ footer p {
     }
 
     .product-card {
+        min-height: 380px;
         padding: 10px;
     }
 
     .product-image {
-        height: 110px;
+        height: 130px;
         padding: 8px;
     }
 
@@ -1190,4 +1225,59 @@ footer p {
 
 .item-edge {
     filter: brightness(0.72);
+}
+
+
+/* =================================
+   EMERALD PRICE ICON
+   ================================= */
+
+/* Scales with the surrounding font size, so it matches
+   prices, cart lines, totals and the summary rows. */
+
+.emerald-icon {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-left: 0.25em;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+    vertical-align: -0.2em;
+}
+
+.summary-line .emerald-icon,
+.summary-total .emerald-icon {
+    margin-left: 0;
+}
+
+.cart-line-total {
+    white-space: nowrap;
+}
+
+
+/* =================================
+   ADD-TO-CART ANIMATION
+   ================================= */
+
+.fly-item {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 3000;
+
+    width: 48px;
+    height: 48px;
+
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.25));
+
+    pointer-events: none;   /* never blocks clicks or taps */
+    will-change: transform;
+}
+
+.cart-nav {
+    transform-origin: center;
+    will-change: transform;
 }

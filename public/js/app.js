@@ -110,6 +110,17 @@ const deliveryNames = {
 let cart = [];
 let isCheckingOut = false;
 
+// EMERALD ICON HELPER
+// Returns an amount followed by the emerald icon (HTML).
+// Alerts can't render images, so the receipt uses 🟩 instead.
+
+const EMERALD_IMG =
+    `<img class="emerald-icon" src="images/icons/emeraldicon.png" alt="emeralds">`;
+
+function emeralds(amount) {
+    return `${amount}${EMERALD_IMG}`;
+}
+
 // DISPLAY PRODUCTS
 
 function displayProducts() {
@@ -149,12 +160,12 @@ function displayProducts() {
 
                             <div class="product-bottom">
                                 <span class="product-price">
-                                    ${product.price} 💎
+                                    ${emeralds(product.price)}
                                 </span>
 
                                 <button
                                     class="add-button"
-                                    onclick="addToCart(${product.id})"
+                                    onclick="addToCart(${product.id}, this)"
                                     ${product.stock === 0 ? "disabled" : ""}
                                 >
                                     + ADD
@@ -170,7 +181,7 @@ function displayProducts() {
 
 // ADD PRODUCT TO CART
 
-function addToCart(productId) {
+function addToCart(productId, sourceButton) {
     const product = products.find(item => item.id === productId);
 
     if (!product) return;
@@ -197,6 +208,10 @@ function addToCart(productId) {
     }
 
     updateCart();
+
+    // Animation only plays after the stock check passes
+    const card = sourceButton ? sourceButton.closest(".product-card") : null;
+    flyToCart(card ? card.querySelector(".product-image") : null, product.image);
 }
 
 // CHANGE PRODUCT QUANTITY
@@ -231,6 +246,100 @@ function removeFromCart(productId) {
     updateCart();
 }
 
+// =================================
+// ADD-TO-CART ANIMATION
+// =================================
+
+const FLY_SIZE = 48;
+let cartPopAnimation = null;
+
+// Each click creates its own independent flyer, so rapid clicks
+// never conflict. The cart "pop" restarts cleanly each time.
+
+function flyToCart(sourceEl, imageName) {
+    const cartButton = document.getElementById("cart-toggle");
+    const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (!sourceEl || !cartButton || reduceMotion) {
+        popCartButton();
+        return;
+    }
+
+    const from = sourceEl.getBoundingClientRect();
+    const to = cartButton.getBoundingClientRect();
+
+    const startX = from.left + from.width / 2 - FLY_SIZE / 2;
+    const startY = from.top + from.height / 2 - FLY_SIZE / 2;
+    const endX = to.left + to.width / 2 - FLY_SIZE / 2;
+    const endY = to.top + to.height / 2 - FLY_SIZE / 2;
+
+    // Control point: the item rises first, then curves into the cart
+    const ctrlX = startX;
+    const ctrlY = endY;
+
+    const flyer = document.createElement("img");
+    flyer.className = "fly-item";
+    flyer.src = `images/icons/${imageName}`;
+    flyer.alt = "";
+    flyer.draggable = false;
+    document.body.appendChild(flyer);
+
+    // Sample a quadratic curve; eased progress (p²) starts slow
+    // and accelerates, like being pulled in by a magnet.
+    const steps = 24;
+    const frames = [];
+
+    for (let i = 0; i <= steps; i++) {
+        const p = i / steps;
+        const e = p * p;
+        const inv = 1 - e;
+
+        const x = inv * inv * startX + 2 * inv * e * ctrlX + e * e * endX;
+        const y = inv * inv * startY + 2 * inv * e * ctrlY + e * e * endY;
+        const scale = 1 - 0.65 * e;
+        const rotate = 25 * e;
+
+        frames.push({
+            transform:
+                `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ` +
+                `scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(1)}deg)`,
+            opacity: p > 0.9 ? 0.7 : 1
+        });
+    }
+
+    const animation = flyer.animate(frames, {
+        duration: 650,
+        easing: "linear",
+        fill: "forwards"
+    });
+
+    animation.onfinish = () => {
+        flyer.remove();
+        popCartButton();
+    };
+
+    animation.oncancel = () => flyer.remove();
+}
+
+function popCartButton() {
+    const cartButton = document.getElementById("cart-toggle");
+    if (!cartButton) return;
+
+    if (cartPopAnimation) cartPopAnimation.cancel();
+
+    cartPopAnimation = cartButton.animate(
+        [
+            { transform: "scale(1)" },
+            { transform: "scale(1.22)", offset: 0.35 },
+            { transform: "scale(0.96)", offset: 0.65 },
+            { transform: "scale(1)" }
+        ],
+        { duration: 380, easing: "ease-out" }
+    );
+}
+
 // UPDATE SHOPPING CART
 
 function updateCart() {
@@ -256,7 +365,7 @@ function updateCart() {
 
                 <div class="cart-item-info">
                     <h4>${item.name}</h4>
-                    <p>${item.price} 💎 each</p>
+                    <p>${emeralds(item.price)} each</p>
                 </div>
 
                 <input
@@ -269,8 +378,8 @@ function updateCart() {
                     onchange="changeQuantity(${item.id}, this.value)"
                 >
 
-                <strong>
-                    ${item.price * item.quantity}
+                <strong class="cart-line-total">
+                    ${emeralds(item.price * item.quantity)}
                 </strong>
 
                 <button
@@ -308,14 +417,9 @@ function calculateTotal() {
 
     const total = subtotal + deliveryFee;
 
-    document.getElementById("subtotal").textContent =
-        subtotal + " 💎";
-
-    document.getElementById("delivery-fee").textContent =
-        deliveryFee + " 💎";
-
-    document.getElementById("total").textContent =
-        total + " 💎";
+    document.getElementById("subtotal").innerHTML = emeralds(subtotal);
+    document.getElementById("delivery-fee").innerHTML = emeralds(deliveryFee);
+    document.getElementById("total").innerHTML = emeralds(total);
 }
 
 // DELIVERY SELECTION
@@ -381,17 +485,17 @@ async function checkout() {
 
         // Display the values returned by GNU COBOL.
 
-        document.getElementById("subtotal").textContent =
-            result.subtotal + " 💎";
+        document.getElementById("subtotal").innerHTML =
+            emeralds(result.subtotal);
 
-        document.getElementById("delivery-fee").textContent =
-            result.deliveryFee + " 💎";
+        document.getElementById("delivery-fee").innerHTML =
+            emeralds(result.deliveryFee);
 
-        document.getElementById("total").textContent =
-            result.total + " 💎";
+        document.getElementById("total").innerHTML =
+            emeralds(result.total);
 
         const receiptItems = result.items.map(item => {
-            return `${item.name} x${item.quantity} — ${item.unitPrice * item.quantity} 💎`;
+            return `${item.name} x${item.quantity} — ${item.unitPrice * item.quantity} 🟩`;
         }).join("\n");
 
         const receipt = `
@@ -402,11 +506,11 @@ async function checkout() {
 ${receiptItems}
 
 ----------------------------
-Subtotal: ${result.subtotal} 💎
+Subtotal: ${result.subtotal} 🟩
 Delivery: ${deliveryNames[result.delivery] || result.delivery}
-Delivery Fee: ${result.deliveryFee} 💎
+Delivery Fee: ${result.deliveryFee} 🟩
 
-TOTAL: ${result.total} 💎
+TOTAL: ${result.total} 🟩
 
 Calculated by: ${result.calculatedBy}
 
