@@ -207,21 +207,6 @@ This separation allows the frontend to handle user interactions while the backen
 
 ---
 
-## Delivery Options
-
-The storefront currently supports four delivery methods:
-
-| Delivery method | Fee |
-|---|---:|
-| Pickup | 0 Emeralds |
-| Minecart | 2 Emeralds |
-| Elytra | 5 Emeralds |
-| Ender | 10 Emeralds |
-
-The delivery options and their corresponding fees are configured in the application. The backend validates the selected delivery method before the COBOL calculation is performed.
-
----
-
 ## Technologies Used
 
 | Technology | Purpose |
