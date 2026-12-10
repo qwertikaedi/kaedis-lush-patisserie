@@ -1,0 +1,13 @@
+
+{
+  "name": "Kaedi's Lush Patisserie",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Kaedi's Lush Patisserie",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y gnucobol && npm install && cobc -x -o cobol/order_processor cobol/order_processor.cbl"
+}
